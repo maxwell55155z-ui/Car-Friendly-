@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Friendly - Buy & Sell Cars</title>
+    <style>
+        :root {
+            --blue: #007BFF;
+            --light-blue: #E3F2FD;
+            --dark-blue: #0056B3;
+            --white: #FFFFFF;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body {
+            background: linear-gradient(to bottom, var(--light-blue), var(--white));
+            color: #333;
+            line-height: 1.6;
+        }
+        header {
+            background: var(--blue);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .logo { font-size: 1.8rem; font-weight: bold; display: flex; align-items: center; gap: 10px; }
+        nav a {
+            color: white;
+            margin: 0 1rem;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        nav a:hover { text-decoration: underline; }
+        .hero {
+            text-align: center;
+            padding: 5rem 2rem;
+            background: linear-gradient(rgba(0,123,255,0.9), rgba(0,86,179,0.9)), url('https://via.placeholder.com/1920x600/007BFF/FFFFFF?text=Car+Friendly') center/cover;
+            color: white;
+        }
+        .search-bar {
+            max-width: 700px;
+            margin: 2rem auto;
+            display: flex;
+            background: white;
+            border-radius: 50px;
+            padding: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .search-bar input, .search-bar select {
+            flex: 1;
+            border: none;
+            padding: 15px;
+            font-size: 1.1rem;
+        }
+        .products {
+            padding: 3rem 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .card:hover { transform: translateY(-10px); }
+        .card img { width: 100%; height: 220px; object-fit: cover; }
+        .card-content { padding: 1.5rem; }
+        .price { font-size: 1.4rem; font-weight: bold; color: var(--dark-blue); margin: 10px 0; }
+        button {
+            background: var(--blue);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        button:hover { background: var(--dark-blue); }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .premium { background: linear-gradient(135deg, #FFD700, #FFA500); color: #333; font-size: 0.9rem; padding: 4px 12px; border-radius: 20px; display: inline-block; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">🚗 Car Friendly</div>
+        <nav>
+            <a href="#">Home</a>
+            <a href="#" onclick="browseCars()">Browse Cars</a>
+            <a href="#" onclick="sellCar()">Sell Your Car</a>
+            <a href="#" onclick="showAccount()">Account</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1 style="font-size: 3rem;">Buy & Sell Cars the Friendly Way</h1>
+        <p style="font-size: 1.4rem; margin: 1rem 0;">Verified Sellers • Secure Deals • Best Prices</p>
+        
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search cars (Toyota, Honda, etc.)">
+            <button onclick="searchCars()">Search</button>
+        </div>
+    </section>
+
+    <section class="products" id="carListings">
+        <!-- Listings load here -->
+    </section>
+
+    <!-- Modals for Register & Sell -->
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Create Account</h2>
+            <input type="text" id="fullName" placeholder="Full Name" style="width:100%; padding:12px; margin:10px 0;">
+            <input type="email" id="email" placeholder="Email Address" style="width:100%; padding:12px; margin:10px 0;">
+            <input type="password" id="password" placeholder="Password" style="width:100%; padding:12px; margin:10px 0;">
+            <button onclick="handleAuth()" style="width:100%; margin:15px 0;">Register & Verify</button>
+            <button onclick="closeModal()" style="background:#666; width:100%;">Cancel</button>
+        </div>
+    </div>
+
+    <div id="sellModal" class="modal">
+        <div class="modal-content">
+            <h2>List Your Car for Sale (Free)</h2>
+            <input type="text" id="carModel" placeholder="Car Model (e.g. Toyota Camry 2022)" style="width:100%; padding:12px; margin:10px 0;">
+            <input type="number" id="carPrice" placeholder="Price (₦)" style="width:100%; padding:12px; margin:10px 0;">
+            <textarea id="carDesc" placeholder="Description, Year, Mileage, Condition..." style="width:100%; padding:12px; margin:10px 0; height:120px;"></textarea>
+            <button onclick="submitListing()" style="width:100%;">Post Listing</button>
+            <button onclick="closeModal()" style="background:#666; width:100%; margin-top:10px;">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        let cars = [
+            { id: 1, model: "Toyota Camry 2022", price: 18500000, img: "https://via.placeholder.com/400x250/007BFF/FFFFFF?text=Toyota+Camry", desc: "Low mileage, full options" },
+            { id: 2, model: "Honda Civic 2023", price: 22000000, img: "https://via.placeholder.com/400x250/007BFF/FFFFFF?text=Honda+Civic", desc: "Excellent condition" },
+            { id: 3, model: "Lexus RX 350 2021", price: 45000000, img: "https://via.placeholder.com/400x250/007BFF/FFFFFF?text=Lexus+RX", desc: "Luxury SUV" }
+        ];
+
+        function renderCars(filteredCars) {
+            const container = document.getElementById('carListings');
+            container.innerHTML = '';
+            filteredCars.forEach(car => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <img src="${car.img}" alt="${car.model}">
+                    <div class="card-content">
+                        <h3>${car.model}</h3>
+                        <div class="price">₦${car.price.toLocaleString()}</div>
+                        <p>${car.desc}</p>
+                        <button onclick="viewCar(${car.id})">View Details & Contact</button>
+                        <span class="premium">Verified Seller</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function searchCars() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = cars.filter(car => car.model.toLowerCase().includes(query));
+            renderCars(filtered.length ? filtered : cars);
+        }
+
+        function viewCar(id) {
+            alert(`Car ID ${id} details opened. In full version: photos, seller chat, and buyer verification required.`);
+        }
+
+        function browseCars() { renderCars(cars); window.scrollTo(0, document.querySelector('.products').offsetTop); }
+        function sellCar() { document.getElementById('sellModal').style.display = 'flex'; }
+        function submitListing() {
+            const model = document.getElementById('carModel').value;
+            if (model) {
+                alert(`✅ ${model} listed successfully for FREE! Upgrade to Premium Boost for more views.`);
+                closeModal();
+            }
+        }
+        function showAccount() { document.getElementById('authModal').style.display = 'flex'; }
+        function handleAuth() {
+            const email = document.getElementById('email').value;
+            if (email) {
+                alert(`Account created! Verification email sent. Complete face verification to buy/sell.`);
+                closeModal();
+                setTimeout(() => alert("✅ Face verified! You can now trade cars."), 1000);
+            }
+        }
+        function closeModal() {
+            document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
+        }
+        window.onload = () => renderCars(cars);
+    </script>
+</body>
+</html>
